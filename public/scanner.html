@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Scan QR Absensi</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        body { font-family: Arial; text-align: center; padding: 20px; }
+        #reader { width: 100%; max-width: 500px; margin: auto; }
+        #result { margin-top: 20px; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h2>Scan QR Code Absensi</h2>
+    <div id="reader"></div>
+    <div id="result">Menunggu scan...</div>
+    <script>
+        let html5QrCode;
+        let scanning = true;
+
+        function onScanSuccess(decodedText, decodedResult) {
+            if (!scanning) return;
+            scanning = false;
+            document.getElementById('result').innerHTML = 'Memproses...';
+            // decodedText berisi URL endpoint, misal http://localhost:8080/scan/absen/siswa/1
+            fetch(decodedText, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    let cls = data.status === 'success' ? 'success' : 'error';
+                    document.getElementById('result').innerHTML = `<span class="${cls}">${data.message}</span>`;
+                })
+                .catch(err => {
+                    document.getElementById('result').innerHTML = '<span class="error">Gagal terhubung ke server</span>';
+                })
+                .finally(() => {
+                    setTimeout(() => { scanning = true; }, 3000);
+                });
+        }
+
+        html5QrCode = new Html5Qrcode("reader");
+        html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } }, onScanSuccess)
+            .catch(err => console.error(err));
+    </script>
+</body>
+</html>

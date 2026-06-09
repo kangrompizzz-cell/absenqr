@@ -1,0 +1,1 @@
+<a href="/admin/create-account" class="<?= (current_url(true)->getPath() == 'admin/create-account') ? 'active' : '' ?>"><i class="fas fa-user-plus"></i> Buat Akun</a>
